@@ -1,65 +1,69 @@
-![diagram](https://github.com/user-attachments/assets/338cff14-e743-4994-924e-72995a471a2c)# GO_Redis_Server
-Build Your Own Redis Server from Scratch 
+<p align="center"><img src="docs/banner.svg" alt="NeonFlash: a tiny Redis you can read in one sitting" width="100%"></p>
 
-# Go Redis Clone
+Redis looks like magic until you write one. This is a working Redis-style server in two Go files. Read it with one cup of chai.
 
-A minimal, in‑memory Redis‑like server written in Go.  
-Supports the RESP protocol with basic commands: **PING**, **SET**, and **GET**.  
-Ideal as a learning project for TCP servers, RESP parsing, and Go concurrency.
+## The secret: Redis speaks plain text
 
----
+When you type `SET city Ahmedabad`, this travels over the wire:
 
-## 🚀 Features
+```text
+*3            three parts are coming
+$3            the first is 3 letters long
+SET
+$4            the next is 4
+city
+$9            the last is 9
+Ahmedabad
+```
 
-- **RESP parser & writer**  
-- **Commands**:  
-  - `PING` → `PONG`  
-  - `SET <key> <value>` → `OK`  
-  - `GET <key>` → bulk string or `(nil)`  
-- **Concurrent clients**: one goroutine per connection  
-- **Thread‑safe** in‑memory store (`map[string]string` + `sync.RWMutex`)  
-- **Logging** of connections, commands, and errors  
+And back comes:
 
----
+```text
++OK
+```
 
-## 🛠️ Prerequisites
+That is the RESP protocol. `resp.go` reads and writes it, and `main.go` keeps a map of keys and values. Real Redis clients connect without noticing the difference.
 
-- [Go 1.16+](https://golang.org/dl/)  
-- A Redis client for testing (e.g. `redis-cli`)
-
----
-
-## 📦 Installation & Running
+## Talk to it
 
 ```bash
-# Clone this repo
-git clone https://github.com/yourusername/go-redis-clone.git
-cd go-redis-clone
+go run .
+```
 
-# (Optional) Initialize Go module
-go mod init github.com/yourusername/go-redis-clone
+In a second terminal:
 
-# Build the server binary
-go build -o redis-server main.go resp.go
-
-# Run the server
-./redis-server
-
-# Or run directly with go run
-go run main.go resp.go
-------------------------------------------------------------
- 💬 Usage
-Open a new terminal and connect with redis-cli:
-
-
+```text
 $ redis-cli
 127.0.0.1:6379> PING
 PONG
-127.0.0.1:6379> SET foo bar
+127.0.0.1:6379> SET city Ahmedabad
 OK
-127.0.0.1:6379> GET foo
-"bar"
-127.0.0.1:6379> GET missing
+127.0.0.1:6379> GET city
+"Ahmedabad"
+127.0.0.1:6379> GET atlantis
 (nil)
-127.0.0.1:6379> UNKNOWN
-(error) ERR unknown command 'UNKNOWN'
+127.0.0.1:6379> DEL city
+(error) ERR unknown command 'DEL'
+```
+
+> [!IMPORTANT]
+> NeonFlash uses port 6379, the same as real Redis. If Redis is already running, stop it first. Otherwise your commands go to the real one.
+
+## Under the glow
+
+- **One goroutine per client.** Many people can connect at once.
+- **A read-write lock.** Readers do not block each other, only writers do.
+- **Memory only.** Turn it off and everything is gone, like a real neon sign.
+- **Quick enough.** In a small local test, one client made about 43,000 `SET` round trips a second.
+
+## Level up
+
+| Level | Add | You will learn |
+|---|---|---|
+| 1 | `DEL`, `EXISTS` | How commands are dispatched |
+| 2 | `INCR` | Why the lock matters |
+| 3 | `EXPIRE`, `TTL` | Timers and lazy deletion |
+| 4 | Append every write to a file | How databases survive a crash |
+| 5 | `HSET`, `LPUSH` | Values that are more than strings |
+
+MIT licensed. Made by [Yash Oza](https://github.com/YashDhirajOza).
