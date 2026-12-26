@@ -1,3 +1,5 @@
+# NeonFlash: a small Redis server written in Go
+
 <p align="center"><img src="docs/banner.svg" alt="NeonFlash: a tiny Redis you can read in one sitting" width="100%"></p>
 
 Redis looks like magic until you write one. This is a working Redis-style server in two Go files. Read it with one cup of chai.
@@ -66,4 +68,4 @@ OK
 | 4 | Append every write to a file | How databases survive a crash |
 | 5 | `HSET`, `LPUSH` | Values that are more than strings |
 
-MIT licensed. Made by [Yash Oza](https://github.com/YashDhirajOza).
+MIT licensed. Made by [Yash Oza](https://yash-oza.vercel.app). [Project page](https://yash-oza.vercel.app/projects/neonflash/).
