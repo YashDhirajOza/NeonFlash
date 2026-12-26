@@ -2,23 +2,20 @@
 package main
 
 import (
-	"fmt"
 	"log"
 	"net"
-	"strings"
-	"sync"
-)
-
-var (
-	// global in‑memory store, protected by a mutex
-	store = make(map[string]string)
-	mu    sync.RWMutex
+	"os"
 )
 
 func main() {
-	log.Println("Listening on port :6379")
+	// Real Redis also takes 6379, so allow another port without editing the code.
+	address := ":6379"
+	if port := os.Getenv("NEONFLASH_PORT"); port != "" {
+		address = ":" + port
+	}
+	log.Printf("Listening on port %s", address)
 
-	l, err := net.Listen("tcp", ":6379")
+	l, err := net.Listen("tcp", address)
 	if err != nil {
 		log.Fatalf("listen error: %v", err)
 	}
@@ -63,46 +60,6 @@ func handleConn(conn net.Conn) {
 			continue
 		}
 
-		cmd := strings.ToUpper(value.array[0].bulk)
-		args := value.array[1:]
-
-		switch cmd {
-		case "PING":
-			writer.Write(Value{typ: "string", str: "PONG"})
-
-		case "SET":
-			if len(args) < 2 || args[0].typ != "bulk" || args[1].typ != "bulk" {
-				writer.Write(Value{typ: "error", str: "ERR wrong number of arguments for 'SET'"})
-				continue
-			}
-			key := args[0].bulk
-			val := args[1].bulk
-
-			mu.Lock()
-			store[key] = val
-			mu.Unlock()
-
-			writer.Write(Value{typ: "string", str: "OK"})
-
-		case "GET":
-			if len(args) < 1 || args[0].typ != "bulk" {
-				writer.Write(Value{typ: "error", str: "ERR wrong number of arguments for 'GET'"})
-				continue
-			}
-			key := args[0].bulk
-
-			mu.RLock()
-			val, ok := store[key]
-			mu.RUnlock()
-
-			if !ok {
-				writer.Write(Value{typ: "null"})
-			} else {
-				writer.Write(Value{typ: "bulk", bulk: val})
-			}
-
-		default:
-			writer.Write(Value{typ: "error", str: fmt.Sprintf("ERR unknown command '%s'", cmd)})
-		}
+		writer.Write(execute(value.array[0].bulk, value.array[1:]))
 	}
 }

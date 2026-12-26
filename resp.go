@@ -124,6 +124,8 @@ func (v Value) Marshal() []byte {
 		return v.marshalBulk()
 	case "string":
 		return v.marshalString()
+	case "integer":
+		return v.marshalInteger()
 	case "null":
 		return v.marshallNull()
 	case "error":
@@ -144,6 +146,12 @@ func (v Value) marshalBulk() []byte {
 	b = append(b, strconv.Itoa(len(v.bulk))...)
 	b = append(b, '\r', '\n')
 	b = append(b, v.bulk...)
+	return append(b, '\r', '\n')
+}
+
+func (v Value) marshalInteger() []byte {
+	b := []byte{INTEGER}
+	b = append(b, strconv.Itoa(v.num)...)
 	return append(b, '\r', '\n')
 }
 
