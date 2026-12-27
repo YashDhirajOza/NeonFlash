@@ -1,6 +1,6 @@
 # NeonFlash: a small Redis server written in Go
 
-<p align="center"><img src="docs/banner.svg" alt="NeonFlash: a tiny Redis you can read in one sitting" width="100%"></p>
+<p align="center"><img src="docs/demo.webp" alt="A session against the running server: SET, GET, EXPIRE, TTL, INCR and DEL, with the replies" width="100%"></p>
 
 Redis looks like magic until you write one. This is a working Redis-style server in four small Go files. Read it with one cup of chai.
 
